@@ -1,0 +1,103 @@
+--- a/game/engine/engine/common/net_ws.c	2026-11-28 08:59:02.511654768 -0700
++++ b/src/engine/common/net_ws.c	2026-11-28 10:26:50.371337837 -0700
+@@ -22,7 +22,7 @@
+ #include "server.h" // sv_cheats
+ #include "net_websocket.h"
+ 
+-#if XASH_EMSCRIPTEN
++#if XASH_EMSCRIPTEN && !XASH_DEDICATED
+ #include <emscripten.h>
+ 
+ EM_JS( int, CSJS_BrowserNetSend, ( const void *data, int length ), {
+@@ -1377,7 +1377,7 @@
+ */
+ static qboolean NET_QueuePacket( int net_socket, netsrc_t sock, netadr_t *from, byte *data, size_t *length )
+ {
+-	#if XASH_EMSCRIPTEN
++	#if XASH_EMSCRIPTEN && !XASH_DEDICATED
+ 	int ret;
+ 
+ 	(void)net_socket;
+@@ -1543,7 +1543,7 @@
+ */
+ static int NET_SendLong( netsrc_t sock, int net_socket, const char *buf, size_t len, int flags, const struct sockaddr_storage *to, size_t tolen, size_t splitsize )
+ {
+-#if XASH_EMSCRIPTEN
++#if XASH_EMSCRIPTEN && !XASH_DEDICATED
+ 	(void)sock;
+ 	(void)net_socket;
+ 	(void)flags;
+@@ -1699,7 +1699,7 @@
+ */
+ static int NET_IPSocket( const char *net_iface, int port, int family )
+ {
+-#if XASH_EMSCRIPTEN
++#if XASH_EMSCRIPTEN && !XASH_DEDICATED
+ 	(void)net_iface;
+ 	(void)port;
+ 	return family == AF_INET ? 100 : INVALID_SOCKET;
+@@ -1895,7 +1895,7 @@
+ */
+ static void NET_DetermineLocalAddress( void )
+ {
+-#if XASH_EMSCRIPTEN
++#if XASH_EMSCRIPTEN && !XASH_DEDICATED
+ 	memset( &net_local, 0, sizeof( net_local ));
+ 	memset( &net6_local, 0, sizeof( net6_local ));
+ 	NET_NetadrSetType( &net_local, NA_IP );
+--- a/game/engine/engine/common/host.c	2026-11-28 08:59:02.507654690 -0700
++++ b/src/engine/common/host.c	2026-11-28 10:27:04.834651649 -0700
+@@ -21,7 +21,7 @@
+ #include <sys/stat.h>
+ #include <fcntl.h>
+ #endif
+-#if XASH_EMSCRIPTEN
++#if XASH_EMSCRIPTEN && !XASH_DEDICATED
+ #include <emscripten/emscripten.h>
+ #include <emscripten/html5.h>
+ 
+@@ -110,7 +110,7 @@
+ static jmp_buf return_from_main_buf;
+ static double host_oldtime;
+ 
+-#if XASH_EMSCRIPTEN
++#if XASH_EMSCRIPTEN && !XASH_DEDICATED
+ #define BACKGROUND_FRAME_INTERVAL_MSEC 16
+ 
+ static EM_BOOL Host_VisibilityChangeCallback( int event_type,
+@@ -176,7 +176,7 @@
+ */
+ void Host_ExitInMain( void )
+ {
+-#if XASH_EMSCRIPTEN
++#if XASH_EMSCRIPTEN && !XASH_DEDICATED
+ 	// Browser main has already returned; unwind the current callback instead.
+ 	emscripten_cancel_main_loop();
+ 	emscripten_exit_with_live_runtime();
+@@ -811,7 +811,7 @@
+ 	Q_vsnprintf( hosterror1, sizeof( hosterror1 ), error, argptr );
+ 	va_end( argptr );
+ 
+-#if XASH_EMSCRIPTEN
++#if XASH_EMSCRIPTEN && !XASH_DEDICATED
+ 	EM_ASM({
+ 		const callback = Module['onEngineError'];
+ 		if( typeof callback === 'function' ) callback( UTF8ToString( $0 ));
+@@ -1457,7 +1457,7 @@
+ 	HPAK_CheckIntegrity( hpk_custom_file.string );
+ 
+ 	// main window message loop
+-#if XASH_EMSCRIPTEN
++#if XASH_EMSCRIPTEN && !XASH_DEDICATED
+ 	emscripten_set_visibilitychange_callback( NULL, EM_FALSE,
+ 		Host_VisibilityChangeCallback );
+ 	emscripten_set_main_loop( Host_EmscriptenFrame, 0, 0 );
+@@ -1493,7 +1493,7 @@
+ 
+ 	host.shutdown_issued = true;
+ 
+-#if XASH_EMSCRIPTEN
++#if XASH_EMSCRIPTEN && !XASH_DEDICATED
+ 	emscripten_cancel_main_loop();
+ 	EM_ASM({
+ 		delete Module['csjsAssetRequest'];
